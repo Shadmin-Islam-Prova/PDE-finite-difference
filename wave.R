@@ -20,3 +20,22 @@ solve_wave <- function(dt) {
   u_prev[c(1, n)] <- 0
   u <- u_prev
  
+ # First step, using u_t(x,0) = 0
+  u[2:(n - 1)] <- u_prev[2:(n - 1)] +
+    0.5 * C2 * (u_prev[3:n] - 2 * u_prev[2:(n - 1)] + u_prev[1:(n - 2)])
+  for (s in seq_len(steps - 1)) {
+    u_next <- rep(0, n)
+    u_next[2:(n - 1)] <- 2 * u[2:(n - 1)] - u_prev[2:(n - 1)] +
+      C2 * (u[3:n] - 2 * u[2:(n - 1)] + u[1:(n - 2)])
+    u_prev <- u
+    u <- u_next
+  }
+  list(u = u, t = steps * dt)
+}
+
+cat("Stability check, C = c*dt/dx must be <= 1\n")
+for (dt in c(0.5 * dx, 1.0 * dx, 1.05 * dx)) {
+  res <- solve_wave(dt)
+  err <- max(abs(res$u - exact(res$t)))
+  cat(sprintf("  C=%.2f  max error = %.2e\n", c_speed * dt / dx, err))
+}
